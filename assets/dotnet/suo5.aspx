@@ -355,7 +355,7 @@
         if (size > 0)
         {
             byte[] data = new byte[size];
-            new Random().NextBytes(data);
+            System.Security.Cryptography.RandomNumberGenerator.Fill(data);
             m["d"] = data;
         }
         return m;
