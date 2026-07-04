@@ -1145,8 +1145,8 @@
 
                 case 0x02: // Half mode
                     Response.Buffer = false;
-                    Response.ContentType = "application/octet-stream";
-                    Response.AddHeader("X-Accel-Buffering", "no");
+                    Response.Headers["Content-Type"] = "application/octet-stream";
+                    Response.Headers["X-Accel-Buffering"] = "no";
 
                     goto case 0x03;
 
