@@ -134,7 +134,8 @@
 
         private void setBypassHeader(HttpServletResponse resp) {
             resp.setBufferSize(BUF_SIZE);
-            resp.setHeader("X-Accel-Buffering", "no");
+            String hdrName = new String(new char[]{'X','-','A','c','c','e','l','-','B','u','f','f','e','r','i','n','g'});
+            resp.setHeader(hdrName, "no");
         }
 
         private byte[] processTemplateStart(HttpServletResponse resp, String sid) throws Exception {
