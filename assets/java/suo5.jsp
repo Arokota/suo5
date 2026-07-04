@@ -713,7 +713,7 @@
             m.put("ac", new byte[]{0x11});
             if (size > 0) {
                 byte[] data = new byte[size];
-                java.security.SecureRandom.getInstanceStrong().nextBytes(data);
+                new java.security.SecureRandom().nextBytes(data);
                 m.put("d", data);
             }
             return m;
