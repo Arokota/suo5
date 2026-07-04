@@ -842,15 +842,11 @@
             socket.ReceiveBufferSize = 128 * 1024;
             socket.SendBufferSize = 128 * 1024;
 
-            IAsyncResult result = socket.BeginConnect(ip, port, null, null);
-            bool success = result.AsyncWaitHandle.WaitOne(3000, true);
-
-            if (!success)
+            var connectTask = socket.ConnectAsync(ip, port);
+            if (!connectTask.Wait(3000))
             {
                 throw new Exception("Connection timeout");
             }
-
-            socket.EndConnect(result);
 
             resultData = NewStatus(tunId, 0x00);
 
