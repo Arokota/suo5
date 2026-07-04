@@ -633,8 +633,8 @@
         {
             // Streaming response
             Response.Buffer = false;
-            Response.ContentType = "application/octet-stream";
-            Response.AddHeader("X-Accel-Buffering", "no");
+            Response.Headers["Content-Type"] = "application/octet-stream";
+            Response.Headers["X-Accel-Buffering"] = "no";
 
             byte[] prefix = ProcessTemplateStart(sid);
             if (prefix.Length > 0)
