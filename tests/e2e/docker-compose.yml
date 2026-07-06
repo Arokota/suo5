@@ -1,0 +1,72 @@
+services:
+  # Internal target — only reachable from the "internal" network.
+  # The attacker cannot reach this directly; it must tunnel through suo5.
+  internal-target:
+    image: nginx:alpine
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost"]
+      interval: 2s
+      retries: 10
+
+  # Tomcat with the suo5 JSP webshell — bridges internal and dmz networks.
+  webshell:
+    image: tomcat:9
+    volumes:
+      - ../../assets:/usr/local/tomcat/webapps/ROOT/assets:ro
+    networks:
+      - internal
+      - dmz
+    depends_on:
+      internal-target:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 3s
+      retries: 15
+      start_period: 10s
+
+  # Listenpost — runs the suo5 client, connects to the webshell,
+  # and exposes a SOCKS5 proxy on port 1080.
+  listenpost:
+    image: debian:bookworm-slim
+    volumes:
+      - ./suo5_linux:/opt/suo5
+      - ./listenpost-entry.sh:/entry.sh:ro
+    entrypoint: ["/bin/bash", "/entry.sh"]
+    networks:
+      dmz:
+      attacker-net:
+        ipv4_address: 172.30.0.10
+    depends_on:
+      webshell:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready"]
+      interval: 3s
+      retries: 30
+      start_period: 15s
+
+  # Attacker — uses proxychains to reach the internal target through suo5.
+  attacker:
+    image: debian:bookworm-slim
+    volumes:
+      - ./attacker-entry.sh:/entry.sh:ro
+    entrypoint: ["/bin/bash", "/entry.sh"]
+    networks:
+      - attacker-net
+    depends_on:
+      listenpost:
+        condition: service_healthy
+
+networks:
+  internal:
+    driver: bridge
+  dmz:
+    driver: bridge
+  attacker-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
